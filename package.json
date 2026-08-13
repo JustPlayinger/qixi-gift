@@ -1,0 +1,11 @@
+{
+  "name": "qixi-gift",
+  "version": "1.0.0",
+  "description": "七夕心意卡：把合照做成一张浪漫的星河明信片。纯 HTML/CSS/JS，零依赖，可离线分享，制作端浏览器内压缩照片并生成单文件礼物页。",
+  "private": true,
+  "scripts": {
+    "build:demo": "node test/build.js"
+  },
+  "keywords": ["qixi", "七夕", "html", "valentine", "gift"],
+  "license": "MIT"
+}

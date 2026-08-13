@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>七夕 · 心意工坊 Qixi Gift Studio</title>
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+
+<header class="hero">
+  <p class="kicker">QIXI GIFT STUDIO</p>
+  <h1>七夕 · 心意工坊</h1>
+  <p class="sub">把你们的合照，做成一张独一无二的星河明信片</p>
+</header>
+
+<main>
+  <section class="card" id="sec-photos">
+    <div class="sec-head"><span class="step">壹</span><h2>上传合照</h2><p class="hint">至少一张 · 支持多选与拖拽 · 可排序与配文</p></div>
+    <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="上传照片">
+      <p class="dz-icon">✧</p>
+      <p class="dz-main">点击选择照片，或将照片拖到这里</p>
+      <p class="dz-sub">建议 3–8 张 · 支持粘贴截图</p>
+      <input type="file" id="fileInput" accept="image/*" multiple hidden>
+    </div>
+    <div id="thumbGrid" class="thumb-grid"></div>
+  </section>
+
+  <section class="card" id="sec-words">
+    <div class="sec-head"><span class="step">贰</span><h2>写下心意</h2><p class="hint">每张照片的配文在下方照片卡片里编辑</p></div>
+    <label class="lbl" for="letter">情书正文（换行即分段，将呈现在“情书”一幕）</label>
+    <textarea id="letter" rows="8"></textarea>
+    <div class="quotes">
+      <p class="lbl">灵感语录 <span class="quotes-tip">· 点击一条，追加到情书末尾</span></p>
+      <div id="quoteChips" class="chips"></div>
+    </div>
+    <div class="two-col">
+      <div>
+        <label class="lbl" for="sign">落款</label>
+        <input id="sign" type="text" value="永远爱你的" placeholder="例如：永远爱你的 小L">
+      </div>
+      <div>
+        <label class="lbl" for="gdate">日期</label>
+        <input id="gdate" type="text" value="2026 · 七夕">
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="sec-theme">
+    <div class="sec-head"><span class="step">叁</span><h2>选择主题</h2></div>
+    <div class="themes" id="themes">
+      <label class="theme" data-theme="night">
+        <span class="sw sw-night"></span>
+        <b>星河 Night</b><small>深靛夜空 · 星芒暖金</small>
+      </label>
+      <label class="theme" data-theme="moon">
+        <span class="sw sw-moon"></span>
+        <b>月色 Moon</b><small>月下蓝灰 · 银白辉光</small>
+      </label>
+      <label class="theme" data-theme="celadon">
+        <span class="sw sw-celadon"></span>
+        <b>青瓷 Celadon</b><small>黛绿幽静 · 玉色生烟</small>
+      </label>
+    </div>
+  </section>
+
+  <section class="card" id="sec-go">
+    <div class="sec-head"><span class="step">肆</span><h2>生成礼物</h2><p class="hint">先在浏览器预览，满意后再下载单文件</p></div>
+    <div class="actions">
+      <button id="btnPreview" class="btn">先试看</button>
+      <button id="btnBuild" class="btn gold">生成 gift.html</button>
+    </div>
+    <div id="output" class="output"></div>
+  </section>
+</main>
+
+<footer>Made with ♥ · 开源项目 Qixi Gift · <a href="https://github.com/JustPlayinger/qixi-gift" target="_blank" rel="noopener">GitHub</a></footer>
+
+<script src="gift-template.js"></script>
+<script src="studio.js"></script>
+</body>
+</html>

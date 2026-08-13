@@ -1,0 +1,21 @@
+# 发送者在本机生成的礼物页（内含真实合照，切勿提交到公开仓库）
+/qixi-gift.html
+/dist/
+
+# 照片文件（防止误传合照；docs 下的截图除外）
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.gif
+!docs/*.png
+
+# 系统与临时文件
+.DS_Store
+Thumbs.db
+node_modules/
+
+# 测试临时产物
+test/.edge-*
+test/dom_*
+

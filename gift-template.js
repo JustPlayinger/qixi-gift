@@ -185,6 +185,25 @@ section{position:relative;min-height:100svh;min-height:100vh;
   color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;transition:.25s}
 .lb-close:hover{background:rgba(255,255,255,.12);transform:rotate(90deg)}
 
+/* —— 背景音乐 —— */
+.music-btn{position:fixed;top:22px;right:22px;z-index:40;width:48px;height:48px;border-radius:50%;
+  border:1px solid rgba(232,213,163,.35);background:rgba(8,12,28,.55);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  color:var(--gold);display:none;align-items:center;justify-content:center;cursor:pointer;
+  opacity:0;transition:opacity .7s ease,transform .3s ease,background .3s ease;
+  box-shadow:0 8px 24px rgba(0,0,0,.35);padding:0;font-family:inherit}
+.music-btn.show{display:flex;opacity:1}
+.music-btn:hover{transform:scale(1.07);background:rgba(14,20,42,.7)}
+.music-btn .disc{width:20px;height:20px;border-radius:50%;position:relative;
+  border:2px solid var(--gold);
+  background:radial-gradient(circle at 35% 30%,var(--gold) 0 20%,transparent 21%)}
+.music-btn .disc::before{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;
+  border-radius:50%;background:rgba(8,12,28,.85)}
+.music-btn .note{position:absolute;font-size:13px;line-height:1;color:var(--gold);opacity:0;transition:opacity .3s}
+.music-btn.paused .note{opacity:.9}
+.music-btn.playing .disc{animation:spin 2.6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
 /* —— 流星 —— */
 .shoot{position:fixed;z-index:2;width:3px;height:3px;border-radius:50%;background:#fff;opacity:0;pointer-events:none}
 .shoot::after{content:"";position:absolute;top:0;left:0;width:120px;height:1px;transform-origin:left center;
@@ -373,6 +392,54 @@ window.addEventListener("scroll",function(){
     doc.getElementById("hint").classList.remove("show");
   }
 },{passive:true});
+
+/* ===== 背景音乐 ===== */
+var musicData=DATA.music?(DATA.music.data||""):"";
+var musicBtn=doc.getElementById("musicBtn");
+var audio=null,musicStarted=false,musicPlaying=false;
+function setMusicBtn(){
+  if(!musicBtn)return;
+  if(musicPlaying){
+    musicBtn.classList.add("playing");
+    musicBtn.classList.remove("paused");
+  }else{
+    musicBtn.classList.remove("playing");
+    musicBtn.classList.add("paused");
+  }
+}
+function tryStartMusic(){
+  if(!audio||musicStarted)return;
+  musicStarted=true;
+  var p=audio.play();
+  if(p&&p.then){
+    p.then(function(){musicPlaying=true;setMusicBtn();}).catch(function(){musicStarted=false;});
+  }else{
+    musicPlaying=true;setMusicBtn();
+  }
+}
+function toggleMusic(){
+  if(!audio)return;
+  if(audio.paused){
+    var p=audio.play();
+    if(p&&p.then){p.then(function(){musicPlaying=true;setMusicBtn();}).catch(function(){});}
+    else{musicPlaying=true;setMusicBtn();}
+  }else{
+    audio.pause();musicPlaying=false;setMusicBtn();
+  }
+}
+if(musicData){
+  try{
+    audio=new Audio(musicData);
+    audio.loop=true;
+    audio.volume=0.55;
+    musicBtn.classList.add("show");
+    setMusicBtn();
+    musicBtn.addEventListener("click",function(e){e.stopPropagation();toggleMusic();});
+    musicBtn.addEventListener("touchstart",function(e){e.stopPropagation();},{passive:true});
+    doc.addEventListener("click",function(){tryStartMusic();});
+    doc.addEventListener("touchstart",function(){tryStartMusic();},{passive:true});
+  }catch(err){audio=null;}
+}
 })();`;
 
   /* ================= 生成器 ================= */
@@ -395,7 +462,11 @@ window.addEventListener("scroll",function(){
     var photos=(st.photos||[]).map(function(p){
       return {data:p.data,caption:esc(p.caption||""),date:esc(p.date||"")};
     });
-    var giftDataJson=JSON.stringify({photos:photos}).replace(/</g,"\\u003c");
+    var music=null;
+    if(st.music&&st.music.data){
+      music={name:esc(st.music.name||""),data:st.music.data};
+    }
+    var giftDataJson=JSON.stringify({photos:photos,music:music}).replace(/</g,"\\u003c");
 
     var lines=String(st.message||"").split(/\r?\n+/).filter(function(l){
       return l.replace(/\s/g,"").length>0;
@@ -472,6 +543,7 @@ window.addEventListener("scroll",function(){
     "  </section>\n"+
     "</main>\n"+
     "<div id=\"lightbox\"><span class=\"lb-close\">✕</span><img id=\"lbImg\" alt=\"\"><p class=\"lb-cap\" id=\"lbCap\"></p></div>\n"+
+    "<button id=\"musicBtn\" class=\"music-btn\" type=\"button\" aria-label=\"播放音乐\"><span class=\"disc\"></span><span class=\"note\">♪</span></button>\n"+
     "<div id=\"hint\">轻触屏幕 · 让故事继续</div>\n"+
     "<script>\nwindow.GIFT_DATA="+giftDataJson+";\n<\/script>\n"+
     "<script>\n"+GIFT_JS+"\n<\/script>\n"+

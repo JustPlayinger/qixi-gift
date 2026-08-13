@@ -51,6 +51,14 @@ main{max-width:880px;margin:0 auto;padding:0 20px 12vh;display:flex;flex-directi
 .thumb .icon{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:3px;font-size:12.5px;padding:3px 7px;color:var(--dim);user-select:none;line-height:1.4;transition:.15s}
 .thumb .icon:hover{color:var(--gold);border-color:var(--gold)}
 
+/* 配乐区 */
+.music-info{margin-top:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--line);background:#fbf7ec;border-radius:6px;padding:12px 16px}
+.music-info[hidden]{display:none}
+.music-info .mname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:#5d5746}
+.btn.sm{padding:7px 16px;font-size:13px;letter-spacing:.1em}
+.btn.ghost{background:#fff;color:#7a5c22;border-color:var(--line)}
+.btn.ghost:hover{background:#f8f0db}
+
 /* 表单 */
 .lbl{display:block;font-size:13px;letter-spacing:.14em;color:var(--dim);margin:16px 0 8px}
 textarea,input[type=text]{

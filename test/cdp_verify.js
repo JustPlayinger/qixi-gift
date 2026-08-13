@@ -35,7 +35,7 @@ async function evaluate(ws, expression) {
       if (msg.id === id) { ws.removeEventListener("message", onMsg); resolve(msg); }
     };
     ws.addEventListener("message", onMsg);
-    ws.send(JSON.stringify({ id, method: "Runtime.evaluate", params: { expression, returnByValue: true } }));
+    ws.send(JSON.stringify({ id, method: "Runtime.evaluate", params: { expression, returnByValue: true, awaitPromise: true } }));
   });
   if (result.result && result.result.exceptionDetails) {
     return { error: result.result.exceptionDetails.text };
@@ -57,6 +57,7 @@ async function run(url) {
   const child = spawn(EDGE, [
     "--headless=new", "--disable-gpu", "--disable-extensions",
     "--no-first-run", "--no-default-browser-check", "--hide-scrollbars",
+    "--autoplay-policy=no-user-gesture-required",
     `--remote-debugging-port=${PORT}`,
     `--user-data-dir=${PROFILE}`,
     "about:blank"
@@ -93,6 +94,7 @@ async function run(url) {
           merged: !!document.querySelector(".two-stars.merged"),
           finaleIn: !!document.querySelector(".finale-txt.in"),
           flat: document.documentElement.className,
+          musicBtn: (document.getElementById("musicBtn") || {}).className || "none",
           captions: Array.from(document.querySelectorAll(".pcard .cap")).map((e) => e.textContent)
         };
       } catch (err) {
@@ -116,6 +118,18 @@ async function run(url) {
       finaleIn: !!document.querySelector(".finale-txt.in")
     }))()`);
     console.log("GIFT_FLAT_SCROLLED=" + JSON.stringify(afterScroll));
+
+    // 音乐按钮：初始应暂停态，点击后应进入播放态
+    const musicInitial = await evaluate(ws, `(document.getElementById("musicBtn")||{}).className || "none"`);
+    const musicAfterClick = await evaluate(ws, `(async () => {
+      const btn = document.getElementById("musicBtn");
+      if (!btn) return "no-btn";
+      btn.click();
+      await new Promise((r) => setTimeout(r, 1200));
+      return btn.className;
+    })()`);
+    console.log("MUSIC_INITIAL=" + musicInitial);
+    console.log("MUSIC_AFTER_CLICK=" + musicAfterClick);
     ws.close();
 
     // 礼物页 · 手机（首屏启封）

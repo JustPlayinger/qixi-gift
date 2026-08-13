@@ -64,8 +64,23 @@
     </div>
   </section>
 
+  <section class="card" id="sec-music">
+    <div class="sec-head"><span class="step">肆</span><h2>选择配乐</h2><p class="hint">可选 · 上传一段 mp3，作为礼物页的背景音乐</p></div>
+    <div id="musicZone" class="dropzone" tabindex="0" role="button" aria-label="上传音乐">
+      <p class="dz-icon">♪</p>
+      <p class="dz-main">点击选择 mp3，或拖到此处</p>
+      <p class="dz-sub">建议 8MB 以内 · 音乐将嵌入礼物页，对方离线也能听</p>
+      <input type="file" id="musicInput" accept="audio/mpeg,audio/*,.mp3" hidden>
+    </div>
+    <div id="musicInfo" class="music-info" hidden>
+      <span class="mname"></span>
+      <button id="btnListen" class="btn sm" type="button">试听</button>
+      <button id="btnRemoveMusic" class="btn sm ghost" type="button">移除</button>
+    </div>
+  </section>
+
   <section class="card" id="sec-go">
-    <div class="sec-head"><span class="step">肆</span><h2>生成礼物</h2><p class="hint">先在浏览器预览，满意后再下载单文件</p></div>
+    <div class="sec-head"><span class="step">伍</span><h2>生成礼物</h2><p class="hint">先在浏览器预览，满意后再下载单文件</p></div>
     <div class="actions">
       <button id="btnPreview" class="btn">先试看</button>
       <button id="btnBuild" class="btn gold">生成 gift.html</button>

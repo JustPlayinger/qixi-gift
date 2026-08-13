@@ -16,7 +16,8 @@
 
   var MAX_EDGE = 1600;   // 压缩后最长边（像素）
   var JPEG_Q = 0.82;     // 压缩质量
-  var state = { photos: [], theme: "night" };
+  var MAX_MUSIC = 10 * 1024 * 1024; // 音乐大小上限（10MB）
+  var state = { photos: [], theme: "night", music: null };
 
   var QUOTES = [
     "金风玉露一相逢，便胜却人间无数。—— 秦观",
@@ -43,7 +44,9 @@
   var dropzone = $("#dropzone"), fileInput = $("#fileInput"), grid = $("#thumbGrid"),
       letter = $("#letter"), signInput = $("#sign"), dateInput = $("#gdate"),
       themesWrap = $("#themes"), btnBuild = $("#btnBuild"), btnPreview = $("#btnPreview"),
-      output = $("#output");
+      output = $("#output"),
+      musicZone = $("#musicZone"), musicInput = $("#musicInput"), musicInfo = $("#musicInfo"),
+      mName = $("#musicInfo .mname"), btnListen = $("#btnListen"), btnRemoveMusic = $("#btnRemoveMusic");
 
   function uid() {
     return "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -150,6 +153,76 @@
   });
   setTheme(state.theme);
 
+  /* ---------- 配乐（BGM） ---------- */
+  var listenAudio = null;
+
+  function fmtSize(bytes) {
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + " KB";
+    return (bytes / 1024 / 1024).toFixed(1) + " MB";
+  }
+  function stopListen() {
+    if (listenAudio) { listenAudio.pause(); listenAudio = null; }
+    btnListen.textContent = "试听";
+  }
+  function showMusicInfo() {
+    if (state.music) {
+      // base64 体积 ≈ 字节数 * 4/3，这里估算原始音频大小
+      var raw = Math.round(state.music.data.length * 0.75);
+      mName.textContent = state.music.name + "（" + fmtSize(raw) + "）";
+      musicInfo.hidden = false;
+    } else {
+      musicInfo.hidden = true;
+    }
+  }
+  function addMusicFile(f) {
+    var isMp3 = f && (/\.mp3$/i.test(f.name) || (f.type && f.type.indexOf("audio/") === 0));
+    if (!isMp3) return;
+    if (f.size > MAX_MUSIC) {
+      output.innerHTML = '<p class="warn">音乐文件过大（>10MB），请压缩后再试。</p>';
+      document.getElementById("sec-music").scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    var fr = new FileReader();
+    fr.onload = function () {
+      stopListen();
+      state.music = { name: f.name, data: fr.result };
+      showMusicInfo();
+    };
+    fr.readAsDataURL(f);
+  }
+  musicZone.addEventListener("click", function () { musicInput.click(); });
+  musicZone.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); musicInput.click(); }
+  });
+  musicInput.addEventListener("change", function () {
+    addMusicFile(musicInput.files && musicInput.files[0]);
+    musicInput.value = "";
+  });
+  ["dragover", "dragenter"].forEach(function (ev) {
+    musicZone.addEventListener(ev, function (e) { e.preventDefault(); musicZone.classList.add("drag"); });
+  });
+  ["dragleave", "drop"].forEach(function (ev) {
+    musicZone.addEventListener(ev, function (e) { e.preventDefault(); musicZone.classList.remove("drag"); });
+  });
+  musicZone.addEventListener("drop", function (e) { addMusicFile(e.dataTransfer.files && e.dataTransfer.files[0]); });
+  btnListen.addEventListener("click", function () {
+    if (!state.music) return;
+    if (listenAudio) { stopListen(); return; }
+    var a = new Audio(state.music.data);
+    a.loop = false;
+    a.addEventListener("ended", function () { stopListen(); });
+    a.play().then(function () {
+      listenAudio = a;
+      btnListen.textContent = "停止";
+    }).catch(function () { /* 浏览器限制等 */ });
+  });
+  btnRemoveMusic.addEventListener("click", function () {
+    stopListen();
+    state.music = null;
+    showMusicInfo();
+  });
+
   /* ---------- 组装与生成 ---------- */
   function defaultLetter() {
     return "今晚的银河，把两颗隔岸的星送到了彼此身边，就像命运把你送到了我身边。\n\n" +
@@ -164,6 +237,7 @@
       title: "七夕 · 2026",
       theme: state.theme,
       photos: state.photos.map(function (p) { return { data: p.data, caption: p.caption, date: p.date }; }),
+      music: state.music,
       message: msg,
       sign: signInput.value.trim(),
       date: dateInput.value.trim() || "2026 · 七夕"
